@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lost Numbers</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background: #ffffff;
+    font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, Arial, sans-serif;
+    font-size: 14px;
+    color: #333333;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  a { color: #1b6fb5; text-decoration: none; }
+  a:hover { text-decoration: underline; color: #0e4d82; }
+
+  /* ===== СНЕЖИНКИ ===== */
+  #snow-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+    contain: strict;
+  }
+  .snowflake {
+    position: absolute;
+    top: -8vh;
+    line-height: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation-name: snow-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    animation-fill-mode: both;
+  }
+  .snowflake svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .snowflake line,
+  .snowflake circle {
+    stroke: #ffffff;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    paint-order: stroke;
+  }
+  .snowflake circle {
+    fill: #ffffff;
+    stroke: rgba(0, 45, 100, 0.85);
+    stroke-width: 0.9;
+  }
+  .snowflake {
+    filter: drop-shadow(0 1px 2px rgba(0, 35, 80, 0.55));
+  }
+  @keyframes snow-fall {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.95;
+    }
+    90% {
+      opacity: 0.95;
+    }
+    100% {
+      transform: translate3d(var(--drift, 0px), 118vh, 0);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .snowflake { animation: none; display: none; }
+  }
+
+  /* ===== ШАПКА + ВЕРХНИЙ ГРАДИЕНТ ===== */
+  .topbar {
+    position: relative;
+    background: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 10px 0;
+    overflow: hidden;
+  }
+  .topbar::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(to bottom,
+      rgba(0, 102, 179, 0.85) 0%,
+      rgba(0, 102, 179, 0.55) 35%,
+      rgba(0, 102, 179, 0.18) 70%,
+      rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  /* ===== ЛОГОТИП ===== */
+  .logo {
+    display: flex;
+    align-items: flex-end;
+    gap: 1px;
+    text-decoration: none;
+    line-height: 1;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    position: relative;
+  }
+  .logo-buzz {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 6px;
+    margin-bottom: 2px;
+    color: #e30613;
+  }
+  .logo-buzz svg {
+    width: 40px; height: 40px; display: block;
+    filter: drop-shadow(0 2px 3px rgba(227, 6, 19, 0.35));
+  }
+  .logo-L {
+    font-size: 46px; line-height: 0.85; color: #e30613;
+    display: inline-block; transform: translateY(7px); margin-right: -1px;
+  }
+  .logo-normal { font-size: 28px; color: #0066b3; display: inline-block; line-height: 1; }
+  .logo-N {
+    font-size: 40px; color: #0066b3; display: inline-block; line-height: 0.9;
+    transform: translateY(2px);
+  }
+  .logo-sub-wrap { margin-left: 6px; display: flex; flex-direction: column; line-height: 1.05; }
+  .logo-sub { font-size: 9px; color: #e30613; font-weight: bold; letter-spacing: 0.5px; }
+  .logo-sub2 { font-size: 8px; color: #999; font-weight: normal; }
+
+  /* ПОИСК */
+  .search-wrap { flex: 1; min-width: 300px; }
+  .search-box {
+    display: flex; border: 3px solid #0066b3; border-radius: 2px;
+    background: #fff; padding: 3px;
+  }
+  .search-box input {
+    flex: 1; border: none; outline: none; font-size: 15px;
+    padding: 6px 8px; color: #333; font-family: inherit;
+  }
+  .search-box input::placeholder { color: #999; }
+  .search-box button {
+    background: #0066b3; color: #fff; border: none;
+    padding: 6px 18px; font-size: 14px; font-weight: bold;
+    cursor: pointer; font-family: inherit;
+  }
+  .search-box button:hover { background: #005599; }
+
+  /* ЗАГОЛОВОК */
+  .cat-title { font-size: 30px; font-weight: 500; color: #333; margin: 18px 0 4px; }
+  .cat-title .count { font-size: 16px; color: #999; font-weight: normal; margin-left: 6px; }
+  .cat-desc { font-size: 13px; color: #666; max-width: 850px; margin-bottom: 22px; }
+
+  /* КАРТОЧКА */
+  .org-card {
+    display: flex; gap: 22px; padding-bottom: 22px;
+    border-bottom: 1px solid #e5e5e5; margin-bottom: 22px;
+  }
+  .org-photo {
+    width: 190px; height: 140px; flex-shrink: 0;
+    background: #e8eef3; border: 1px solid #d0dbe6;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .org-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .org-info { flex: 1; min-width: 0; }
+  .org-name {
+    font-size: 18px; font-weight: bold; color: #1b6fb5;
+    text-decoration: underline; display: inline-block;
+    margin-bottom: 6px; cursor: pointer;
+  }
+  .org-name:hover { color: #e30613; }
+  .org-meta { font-size: 13px; color: #444; margin-bottom: 3px; }
+  .org-address { color: #666; font-size: 13px; margin-bottom: 4px; }
+  .org-phone { font-size: 13px; margin-bottom: 8px; }
+  .org-phone a.phone-link {
+    color: #1b6fb5; font-weight: bold; text-decoration: none; font-size: 15px;
+  }
+  .org-phone a.phone-link:hover { text-decoration: underline; color: #e30613; }
+  .org-desc { font-size: 13px; color: #444; }
+
+  .call-btn-small {
+    display: inline-block; background: #f0f4f8; border: 1px solid #b8cde0;
+    border-radius: 3px; padding: 3px 10px; font-size: 12px; color: #1b6fb5;
+    font-weight: bold; text-decoration: none; margin-left: 8px;
+    transition: background 0.15s; vertical-align: middle; cursor: pointer;
+  }
+  .call-btn-small:hover {
+    background: #e0edf8; border-color: #0066b3; color: #e30613;
+  }
+
+  .badge-working {
+    display: inline-block; background: #e6f7e6; border: 1px solid #9ad09a;
+    color: #2d7a2d; font-size: 11px; padding: 1px 8px;
+    border-radius: 3px; margin-left: 6px; vertical-align: middle;
+  }
+  .badge-closed {
+    display: inline-block; background: #fde8e8; border: 1px solid #e0a0a0;
+    color: #a33; font-size: 11px; padding: 1px 8px;
+    border-radius: 3px; margin-left: 6px; vertical-align: middle;
+  }
+
+  /* ===== СТРАНИЦА ОРГАНИЗАЦИИ ===== */
+  .detail-page { display: none; }
+  .detail-page.active { display: block; }
+  .list-page { display: block; }
+  .list-page.hidden { display: none; }
+
+  .back-link {
+    display: inline-block; margin-bottom: 14px; font-size: 13px;
+    color: #1b6fb5; cursor: pointer;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  .detail-header { display: flex; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+  .detail-photo {
+    width: 280px; height: 200px; flex-shrink: 0;
+    background: #e8eef3; border: 1px solid #d0dbe6;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .detail-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .detail-info { flex: 1; min-width: 260px; }
+  .detail-title { font-size: 24px; font-weight: 500; color: #333; margin: 0 0 8px; }
+  .detail-sub { font-size: 13px; color: #666; margin-bottom: 12px; }
+  .detail-meta-row { font-size: 13px; color: #444; margin-bottom: 6px; }
+  .detail-phone { font-size: 18px; font-weight: bold; color: #1b6fb5; margin: 10px 0; }
+  .detail-phone a { color: #1b6fb5; text-decoration: none; }
+  .detail-phone a:hover { text-decoration: underline; color: #e30613; }
+
+  .detail-text { font-size: 14px; color: #444; line-height: 1.6; margin-top: 16px; }
+  .detail-text p { margin: 0 0 12px; }
+
+  .history-box {
+    background: #f9fbfd; border: 1px solid #d7e3ee; border-radius: 4px;
+    padding: 14px 16px; margin: 16px 0; font-size: 13px; color: #444;
+  }
+  .history-box .hb-title {
+    font-weight: bold; color: #0066b3; font-size: 14px; margin-bottom: 8px;
+  }
+
+  /* ===== НИЖНИЙ ГРАДИЕНТ ===== */
+  .bottom-area {
+    margin-top: auto; position: relative;
+    background: linear-gradient(to bottom,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(0, 102, 179, 0.18) 40%,
+      rgba(0, 102, 179, 0.55) 75%,
+      rgba(0, 102, 179, 0.85) 100%);
+    padding: 36px 0 14px;
+  }
+  .bottom-credit {
+    max-width: 1180px; margin: 0 auto; padding: 0 20px;
+    text-align: left; font-size: 12px; color: #ffffff;
+    font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, Arial, sans-serif;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (max-width: 850px) {
+    .org-card { flex-direction: column; }
+    .org-photo { width: 100%; height: 180px; }
+    .header-row { gap: 10px; }
+    .search-wrap { order: 3; flex-basis: 100%; }
+    .logo-buzz svg { width: 32px; height: 32px; }
+    .logo-L { font-size: 38px; }
+    .logo-N { font-size: 33px; }
+    .logo-normal { font-size: 23px; }
+    .detail-header { flex-direction: column; }
+    .detail-photo { width: 100%; height: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== СНЕЖИНКИ ===== -->
+<div id="snow-container" aria-hidden="true"></div>
+
+<!-- ===== ШАПКА ===== -->
+<div class="topbar">
+  <div class="container">
+    <div class="header-row">
+      <a href="#" class="logo" onclick="showList(); return false;" title="Lost Numbers — каталог">
+        <span class="logo-buzz" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24
+                     c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1
+                     C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1
+                     c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+          </svg>
+        </span>
+        <span class="logo-L">L</span>
+        <span class="logo-normal">ost</span>
+        <span class="logo-normal"> </span>
+        <span class="logo-N">N</span>
+        <span class="logo-normal">umbers</span>
+        <span class="logo-sub-wrap">
+          <span class="logo-sub">ЗАБЫТЫЕ НОМЕРА</span>
+          <span class="logo-sub2">каталог</span>
+        </span>
+      </a>
+
+      <div class="search-wrap">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Впиши сюда что угодно!" onkeydown="if(event.key==='Enter') doSearch()">
+          <button onclick="doSearch()">Найти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+<div class="container">
+  <div id="listPage" class="list-page">
+    <h1 class="cat-title">Забытые номера <span class="count" id="totalCount"></span></h1>
+    <div class="cat-desc">
+      Рабочий каталог забытых номеров. Нажмите на название или номер, чтобы открыть страницу организации.
+    </div>
+    <div id="orgList"></div>
+  </div>
+  <div id="detailContainer"></div>
+</div>
+
+<!-- ===== НИЖНИЙ ГРАДИЕНТ ===== -->
+<div class="bottom-area">
+  <div class="bottom-credit">by floppich[ANV]</div>
+</div>
+
+<script>
+/* =========================================================
+   СНЕЖИНКИ — SVG, без эмодзи, оптимизировано
+   ========================================================= */
+(function initSnow() {
+  const container = document.getElementById('snow-container');
+  if (!container) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // Один универсальный SVG-шаблон снежинки — 6 лучей + ответвления
+  function buildSnowflakeSVG(variant) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '-50 -50 100 100');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const g = document.createElementNS(NS, 'g');
+
+    for (let i = 0; i < 6; i++) {
+      const angle = i * 60;
+
+      // основной луч
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', '0');
+      line.setAttribute('y1', '0');
+      line.setAttribute('x2', '0');
+      line.setAttribute('y2', '-42');
+      line.setAttribute('transform', `rotate(${angle})`);
+      g.appendChild(line);
+
+      // ответвления (не у всех вариантов)
+      if (variant % 2 === 0) {
+        const b1 = document.createElementNS(NS, 'line');
+        b1.setAttribute('x1', '0');
+        b1.setAttribute('y1', '-18');
+        b1.setAttribute('x2', '-9');
+        b1.setAttribute('y2', '-27');
+        b1.setAttribute('transform', `rotate(${angle})`);
+        g.appendChild(b1);
+
+        const b2 = document.createElementNS(NS, 'line');
+        b2.setAttribute('x1', '0');
+        b2.setAttribute('y1', '-18');
+        b2.setAttribute('x2', '9');
+        b2.setAttribute('y2', '-27');
+        b2.setAttribute('transform', `rotate(${angle})`);
+        g.appendChild(b2);
+      }
+    }
+
+    // центр
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('cx', '0');
+    dot.setAttribute('cy', '0');
+    dot.setAttribute('r', '2.6');
+    g.appendChild(dot);
+
+    svg.appendChild(g);
+    return svg;
+  }
+
+  // 18 снежинок — достаточно для эффекта, но не грузит браузер
+  const COUNT = 18;
+
+  // Ограничиваем частоту кадров анимации через CSS (см. will-change)
+  for (let i = 0; i < COUNT; i++) {
+    const flake = document.createElement('span');
+    flake.className = 'snowflake';
+
+    const size = 12 + Math.random() * 18;          // 12–30px
+    const left = Math.random() * 100;              // %
+    const duration = 9 + Math.random() * 11;       // 9–20s
+    const delay = -Math.random() * duration;       // сразу в движении
+    const drift = (Math.random() * 120 - 60);      // -60..60px
+
+    flake.style.left = left + 'vw';
+    flake.style.width = size + 'px';
+    flake.style.height = size + 'px';
+    flake.style.animationDuration = duration + 's';
+    flake.style.animationDelay = delay + 's';
+    flake.style.setProperty('--drift', drift + 'px');
+
+    flake.appendChild(buildSnowflakeSVG(i));
+    container.appendChild(flake);
+  }
+})();
+
+/* =========================================================
+   ДАННЫЕ ОРГАНИЗАЦИЙ
+   ========================================================= */
+const ORGS = [
+  {
+    id: 'semsot',
+    name: 'Семьсот — салон сотовой связи',
+    sub: 'Сеть салонов связи · ликвидирован в 2019',
+    photo: 'https://i.ibb.co/6JrgP7hx/orig.jpg',
+    photoAlt: 'Семьсот — салон сотовой связи',
+    hours: 'Пн–Вс 09:00–21:00',
+    address: 'ул. Луговая, 18, павильон 120',
+    phone: '+7 (423) 270-07-00',
+    phoneHref: 'tel:+74232700700',
+    badges: [
+      { text: 'ликвидирован в 2019', type: 'closed' },
+      { text: 'номер работает', type: 'working' }
+    ],
+    shortDesc: 'Сеть салонов «СемьСот». Юридическое лицо ООО «СЕМЬСОТ» ликвидировано 19 июня 2019 года, но номер справочной <b>270-07-00</b> продолжает работать.',
+    detailText: [
+      '«СемьСот» — региональная розничная сеть салонов сотовой связи, охватывающая Дальневосточный регион. Компания специализировалась на продаже персональных средств связи, аксессуаров и подключении к услугам сотовых операторов.',
+      'Сеть была представлена салонами под брендами «СемьСот» и «Спектр Связи». В разные годы салоны располагались по адресам: ул. Луговая, 18; ул. Калинина, 275а; ул. Адмирала Фокина, 23 ст2; ул. Полины Осипенко, 1.'
+    ],
+    historyTitle: 'История и статус',
+    history: [
+      'Юридическое лицо ООО «СЕМЬСОТ» (ИНН 2539081275) было зарегистрировано 17 апреля 2007 года и <b>ликвидировано 19 июня 2019 года</b> по решению учредителя.',
+      'Несмотря на ликвидацию компании, номер <b>+7 (423) 270-07-00</b> продолжает работать и указан в справочниках как контактный телефон салонов «СемьСот».',
+      'Часть старых точек закрыта или переехала. Например, салон на ул. Адмирала Фокина, 23 ст2 отмечен как «Закрыто». Салон на ул. Пихтовая, 4а указан как временно закрытый.'
+    ]
+  },
+  {
+    id: 'maxim',
+    name: 'ТЦ «Максим» — торговый центр',
+    sub: '2003–2019 (сгорел) · снесён в 2022',
+    photo: 'https://i.ibb.co/mC7fkzVw/de-1200x675.jpg',
+    photoAlt: 'ТЦ Максим',
+    hours: 'Годы работы: 2003–2019',
+    address: 'пр-кт 100-летия Владивостока, 57Г',
+    phone: '+7 (423) 233-51-05',
+    phoneHref: 'tel:+74232335105',
+    badges: [
+      { text: 'сгорел в 2019 / снесён', type: 'closed' },
+      { text: 'номер работает', type: 'working' }
+    ],
+    shortDesc: 'Легендарный торговый центр. Сгорел 21 сентября 2019 года, снесён в 2022 году. Номер <b>233-51-05</b> не утрачен и работает.',
+    detailText: [
+      'ТЦ «Максим» — один из первых семейных торговых центров. Открылся в 2003 году. На последнем этаже располагался детский развлекательный центр с аттракционами, автоматами и верандой со скейт-парком.',
+      'Для многих горожан «Максим» был местом ностальгии: сюда ходили на выходные, отмечали дни рождения, проводили школьные каникулы.'
+    ],
+    historyTitle: 'История закрытия',
+    history: [
+      '21 сентября 2019 года в ТЦ «Максим» произошёл крупный пожар. Площадь возгорания составила около 1500 кв. метров, огонь охватил четыре этажа. По данным МЧС, пожар произошёл по адресу пр-кт 100-летия Владивостока, 57Г.',
+      'Пострадали около 160 предпринимателей-арендаторов. Четвёртый и пятый этажи выгорели полностью, внутри всё было уничтожено.',
+      'После пожара здание почти три года простояло бесхозным: оценка ущерба затянулась, шли споры собственников. Снос ТЦ начался в конце сентября 2022 года.',
+      'Номер <b>+7 (423) 233-51-05</b> не был утрачен — он продолжает работать.'
+    ]
+  },
+    {
+    id: 'AngryBirdsActivityPark',
+    name: 'Angry Birds Activity Park',
+    sub: 'Сеть салонов связи · ликвидирован в 2019',
+    photo: 'https://i.ibb.co/rG3CmTp7/angrybirds.jpg',
+    photoAlt: 'Angry Birds Activity Park',
+    hours: 'Пн–Вс 10:00–22:00',
+    address: 'Санкт-Петербург Полюстровский проспект 84а ТРК Европолис',
+    phone: '+7 (812) 602-06-67',
+    phoneHref: 'tel:+78126020667',
+    badges: [
+      { text: 'ликвидирован в 2026', type: 'closed' },
+      { text: 'номер работает', type: 'working' }
+    ],
+    shortDesc: 'Angry Birds Activity Park в Санкт-Петербурге — это бывший крупный крытый тематический парк активного отдыха по мотивам игры Angry Birds (около 4 000 кв. м на 3-м этаже ТРК «Европолис», Полюстровский пр., 84), который окончательно закрылся 29 июня 2026 года после истечения лицензии.',
+    detailText: [
+      'Что там было до закрытия • Формат и зоны: пространство в стиле «Острова Свинок» делилось на 8 тематических зон (включая «Бамбуковый лес», «Свиные шахты», «Королевские горы») с более чем 40 аттракционами. • Развлечения: батуты, зеркальный лабиринт, вращающийся тоннель, гигантские рогатки, мини-гольф, мини-боулинг, школа вождения веломобилей и башня свободного падения.'
+    ],
+    historyTitle: 'История и статус',
+    history: [
+      'Устройство и расцвет парка (2015–2021)• Концепция «Острова Свинок». Пространство спроектировали как путешествие по локациям из вселенной игры. Внутри работали 8 тематических зон (включая «Риф кораблекрушений», «Бамбуковый лес», «Свиные шахты» и «Королевские горы»), более 40 аттракционов, кафе «Королевство Свинок», комнаты для праздников и сувенирный магазин с тысячами позиций мерча. • Пик популярности. В первые годы парк стал одной из главных семейных точек притяжения в городе — сюда активно ездили на школьные экскурсии и детские дни рождения. Сложный период и закрытие (2022–2026) • Уход Rovio из России. В 2022 году финская компания Rovio ушла с российского рынка, однако парк продолжил работу, так как первоначальный лицензионный договор действовал до 2026 года.• Износ и смена трендов. В последние годы работы посетители всё чаще отмечали устаревание и поломки части интерактивных зон, а сама франшиза Angry Birds постепенно теряла прежнюю популярность у нового поколения детей. Кроме того, по данным «Делового Петербурга», операционная компания парка сталкивалась с финансовыми трудностями.• Финал. В 2026 году срок действия лицензии на бренд окончательно истёк, а продлить её без присутствия правообладателя в стране было невозможно. 29 июня 2026 года парк навсегда закрыл двери, после чего начался демонтаж конструкций для запуска на этой площади нового семейного парка сети Joki Joya'
+    ]
+  }
+];
+
+/* =========================================================
+   ГЕНЕРАЦИЯ СПИСКА / ДЕТАЛЕЙ
+   ========================================================= */
+function escapeAttr(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+}
+
+function renderList() {
+  const listEl = document.getElementById('orgList');
+  let html = '';
+  ORGS.forEach(org => {
+    const badgesHtml = (org.badges || []).map(b =>
+      `<span class="badge-${b.type}">${b.text}</span>`
+    ).join('');
+
+    const phoneHtml = org.phone
+      ? `Тел.: <a href="${org.phoneHref}" class="phone-link">${org.phone}</a>
+         <a href="${org.phoneHref}" class="call-btn-small">Позвонить</a>`
+      : `Тел.: <span style="color:#999;">номер утрачен</span>`;
+
+    html += `
+      <div class="org-card" data-name="${escapeAttr((org.name + ' ' + org.address + ' ' + (org.phone || '')).toLowerCase())}" data-id="${org.id}">
+        <div class="org-photo">
+          <img src="${org.photo}" alt="${escapeAttr(org.photoAlt || org.name)}">
+        </div>
+        <div class="org-info">
+          <a href="#" class="org-name" onclick="showDetail('${org.id}'); return false;">${org.name}</a>
+          ${badgesHtml}
+          <div class="org-meta">${org.hours || ''}</div>
+          <div class="org-address">Адрес: ${org.address || ''}</div>
+          <div class="org-phone">${phoneHtml}</div>
+          <div class="org-desc">${org.shortDesc || ''}</div>
+        </div>
+      </div>
+    `;
+  });
+  listEl.innerHTML = html;
+  document.getElementById('totalCount').textContent = ORGS.length;
+}
+
+function renderDetails() {
+  const container = document.getElementById('detailContainer');
+  let html = '';
+  ORGS.forEach(org => {
+    const detailParas = (org.detailText || []).map(p => `<p>${p}</p>`).join('');
+    const historyParas = (org.history || []).map(p => `<p>${p}</p>`).join('');
+
+    html += `
+      <div id="detail-${org.id}" class="detail-page">
+        <a href="#" class="back-link" onclick="showList(); return false;">← Назад к каталогу</a>
+        <div class="detail-header">
+          <div class="detail-photo">
+            <img src="${org.photo}" alt="${escapeAttr(org.photoAlt || org.name)}">
+          </div>
+          <div class="detail-info">
+            <h2 class="detail-title">${org.name}</h2>
+            <div class="detail-sub">${org.sub || ''}</div>
+            <div class="detail-meta-row">Часы работы: ${org.hours || '—'}</div>
+            <div class="detail-meta-row">Адрес: ${org.address || '—'}</div>
+            ${org.phone ? `<div class="detail-meta-row">Тел.: <a href="${org.phoneHref}">${org.phone}</a></div>` : ''}
+            ${org.phone ? `
+              <div class="detail-phone">
+                <a href="${org.phoneHref}">${org.phone}</a>
+                <a href="${org.phoneHref}" class="call-btn-small">Позвонить</a>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+        <div class="detail-text">${detailParas}</div>
+        ${(org.history && org.history.length) ? `
+          <div class="history-box">
+            <div class="hb-title">${org.historyTitle || 'История'}</div>
+            ${historyParas}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function showList() {
+  document.getElementById('listPage').classList.remove('hidden');
+  document.querySelectorAll('.detail-page').forEach(el => el.classList.remove('active'));
+}
+
+function showDetail(id) {
+  document.getElementById('listPage').classList.add('hidden');
+  document.querySelectorAll('.detail-page').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById('detail-' + id);
+  if (target) target.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function doSearch() {
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  const cards = document.querySelectorAll('#orgList .org-card');
+  let visible = 0;
+
+  cards.forEach(card => {
+    const name = (card.getAttribute('data-name') || '').toLowerCase();
+    const text = card.textContent.toLowerCase();
+    if (!query || name.indexOf(query) !== -1 || text.indexOf(query) !== -1) {
+      card.style.display = 'flex';
+      visible++;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+
+  document.getElementById('totalCount').textContent = visible;
+
+  const found = ORGS.find(org => {
+    const hay = (org.name + ' ' + (org.phone || '') + ' ' + org.id).toLowerCase();
+    return hay.indexOf(query) !== -1;
+  });
+  if (query && found) {
+    showDetail(found.id);
+  } else {
+    showList();
+  }
+}
+
+// Инициализация
+renderList();
+renderDetails();
+</script>
+
+</body>
+</html>
